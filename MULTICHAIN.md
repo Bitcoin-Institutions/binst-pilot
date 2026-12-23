@@ -1,6 +1,6 @@
 # One instance on several L2s
 
-Status: proposal, December 2026, not adopted. The 47 tests of this repository
+Status: proposal, December 2026, not adopted. The 49 tests of this repository
 pass in Hardhat 3, on simulated chains with stand-ins for the system contracts.
 Not audited, not deployed, and not used by the web app.
 
@@ -90,9 +90,9 @@ challenge in hex.
 
 ## Open before any testnet use
 
-- **Rootstock byte order and path.** The bridge should take hashes in display
-  order. That comes from reading rskj, not from a live call. A mistake here fails
-  closed: no proof is accepted.
+- **The contracts on Rootstock.** They have not run on a live network. The proof
+  format has been checked, see below. `scripts/check-rootstock-bridge.mjs` runs
+  the contracts in read-only calls, without deployment.
 - **Citrea proof layout.** Taken from its documentation, not from a live call.
 - **Wallet support.** The admin and step keys must sign a plain 32-byte digest
   with BIP-340. No wallet was tested.
@@ -100,12 +100,22 @@ challenge in hex.
 - **Building the Bitcoin transaction.** There is no tool for it yet.
 - **An independent review.**
 
+## Checked on live networks
+
+| Date | Network | Result |
+|---|---|---|
+| 23 December 2026 | Rootstock testnet (31), which follows Bitcoin testnet3 | The bridge was at the same block as a public explorer (5,418,500). It takes hashes in display order, with the path as used here: a real transaction returned 14 confirmations, reversed hashes returned -1, a false transaction returned -5 |
+
+A hand-over between Citrea and Rootstock cannot be tested on public testnets yet.
+Citrea testnet follows Bitcoin testnet4, and Rootstock testnet follows testnet3.
+Rootstock Testnet2 (chain 34) follows testnet4 and is not open to the public.
+
 ## Gas, measured in the tests
 
 | Call | Gas |
 |---|---|
 | Deploy one copy (4 steps) | 3,470,000 |
-| `followSeal` | 74,000 to 173,000, plus the real cost of the system contract |
+| `followSeal` | 74,000 to 173,000, plus the real cost of the system contract. On Rootstock that is 27,000, plus 315 per block of depth and 144 per level of the proof: about 60,000 at 100 blocks and 1,390,000 at 4,320 |
 | `activate` | 50,000 |
 | `executeStep` | 66,000 to 128,000 |
 | `closeTurn` | 45,000 |
@@ -121,5 +131,8 @@ challenge in hex.
 | `contracts/multichain/BitcoinTx.sol` | Reads a raw Bitcoin transaction |
 | `contracts/multichain/Bip340.sol` | Schnorr signature check |
 | `contracts/multichain/mocks/` | Test stand-ins for the two system contracts |
+| `contracts/multichain/mocks/LiveProbe.sol` | Runs the contracts inside one read-only call |
+| `scripts/check-rootstock-bridge.mjs` | Read-only check on the live Rootstock testnet |
 | `scripts/lib/multichain.ts` | Digests and the OP_RETURN script |
 | `test/BINSTProcessV2.ts` | Tests on two simulated chains |
+| `test/LiveProbe.ts` | Tests of the live check |

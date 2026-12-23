@@ -76,9 +76,8 @@ interface IRootstockBridge {
  *      within about 30 days.
  *
  *      Hashes for the bridge are in display order (reversed), so this adapter
- *      reverses the txid. That order comes from reading rskj, not from a live
- *      call: confirm it on Rootstock testnet before use. A wrong order fails
- *      closed.
+ *      reverses the txid. Checked on Rootstock testnet on 23 December 2026. A
+ *      wrong order fails closed.
  *      proof = abi.encode(bytes32 blockHash, uint256 path, bytes32[] siblings)
  */
 contract RootstockBitcoinVerifier is IBitcoinVerifier {

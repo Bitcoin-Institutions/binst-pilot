@@ -45,6 +45,7 @@ The contracts are not upgradeable. A correction requires a new factory.
 | `deploy-process-factory.ts` | Deploys the factory and a sample instance on a local node | Current |
 | `bitcoin-awareness.ts` | Reads Citrea's Bitcoin light client and the stages of L2 blocks | None |
 | `finality-monitor.ts` | Waits until an L2 block is committed or proven | None |
+| `check-rootstock-bridge.mjs` | Runs the proposed contracts against the live Bitcoin bridge of Rootstock testnet, in read-only calls | Proposed |
 | `inscribe-binst.ts` | Prints `ord` commands that create inscriptions on testnet4 | None |
 | `demo-flow.ts`, `test-protocol.ts`, `deploy-local.ts` | Demonstrations | Superseded |
 | `taproot-vault.ts`, `psbt-transfer.ts` | Spending policy built by hand | Replaced by `binst-decoder::vault` in BINST-protocol |
@@ -54,7 +55,7 @@ The contracts are not upgradeable. A correction requires a new factory.
 ```bash
 npm install
 npx hardhat compile
-npx hardhat test          # 47 tests: 10 current contracts, 14 superseded, 23 proposed
+npx hardhat test          # 49 tests: 10 current contracts, 14 superseded, 25 proposed
 
 npx hardhat run scripts/demo-flow.ts          # local; superseded contracts
 npx tsx scripts/bitcoin-awareness.ts
