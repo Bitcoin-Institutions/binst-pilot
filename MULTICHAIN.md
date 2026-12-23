@@ -1,7 +1,11 @@
 # One instance on several L2s
 
-Status: proposal, December 2026. Tested on simulated chains only. Not audited,
-not deployed, and not used by the web app.
+Status: proposal, December 2026, not adopted. The 47 tests of this repository
+pass in Hardhat 3, on simulated chains with stand-ins for the system contracts.
+Not audited, not deployed, and not used by the web app.
+
+It needs a `process_instance` inscription for each instance. The web app does not
+create one today: an instance is identified by its contract.
 
 A process instance can run some steps on Citrea and others on Rootstock (or any
 EVM chain that can read Bitcoin). Each step runs once and in order. Bitcoin names
@@ -11,8 +15,8 @@ the chain that may write; no messaging service is needed.
 
 Deploy one `BINSTProcessV2` per chain, all for the same instance inscription.
 
-1. **Register.** The vault spends the output that holds the instance inscription
-   (the *seal*). The transaction returns the inscription at output 0, reveals an
+1. **Register.** The holder spends the output that carries the instance
+   inscription (the *seal*). The transaction returns the inscription at output 0, reveals an
    `l2_registration`, and carries its digest in an OP_RETURN.
 2. **Follow.** Anyone calls `followSeal` with that transaction and a Bitcoin
    proof. The contract stops writing, whatever the transaction says.

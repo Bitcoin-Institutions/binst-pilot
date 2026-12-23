@@ -8,10 +8,10 @@ const le = (n: bigint, len: number): Hex =>
 
 /** A transaction without witness that spends `spend` and may carry commitments. */
 export function makeTx(spend: { txid: Hex; vout: number }, commits: Hex[] = [], salt = 0): Hex {
-  const p2tr: Hex = concatHex(["0x225120", sha256(stringToHex(`vault${salt}`))]);
+  const p2tr: Hex = concatHex(["0x225120", sha256(stringToHex(`holder${salt}`))]);
   const out = (value: bigint, script: Hex) => concatHex([le(value, 8), script]);
   const outs = [
-    out(10_000n, p2tr), // output 0: the instance inscription goes back to the vault
+    out(10_000n, p2tr), // output 0: the instance inscription goes back to its holder
     out(546n, p2tr), //    output 1: the registration inscription
     ...commits.map((c) => out(0n, concatHex(["0x26", bytesToHex(commitmentScript(c))]))),
   ];

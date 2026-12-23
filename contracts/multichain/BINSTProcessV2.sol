@@ -31,7 +31,7 @@ import "./BitcoinVerifiers.sol";
  *
  *      What this contract cannot see: that the seal was spent, until someone
  *      calls `followSeal`. Signers must therefore stop signing for a turn before
- *      the vault spends the seal. See MULTICHAIN.md. Not audited.
+ *      the holder spends the seal. See MULTICHAIN.md. Not audited.
  */
 contract BINSTProcessV2 {
     using Bip340 for bytes32;

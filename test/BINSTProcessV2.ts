@@ -349,7 +349,7 @@ describe("BINSTProcessV2 (one instance, several L2s)", function () {
     assert.equal(await p.read.turn(), 0n, "an ordinary payment is not a registration");
   });
 
-  it("a vault move without a registration stops the writer", async function () {
+  it("a move without a registration stops the writer", async function () {
     const one = await openOnCitrea();
     const move = makeTx({ txid: dsha(one.tx), vout: 0 }, [], 7);
     await confirm(move);

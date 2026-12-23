@@ -1,5 +1,7 @@
 # Miniscript Revamp — Implementation Plan
 
+> **Historical document.** This is a work plan from the first pilot. The compiler for the policy was built (`binst-decoder::vault` in BINST-protocol). The policy is not used by any transaction. The web application it refers to has been superseded by [binst-next](https://github.com/Bitcoin-Institutions/binst-next). See [Status of the Components](https://bitcoin-institutions.github.io/binst-pilot-docs/protocol/status.html).
+
 Step-by-step plan for integrating Miniscript (BIP 379) into the BINST pilot,
 replacing hand-rolled Taproot scripts with wallet-compatible spending policies,
 and preparing the codebase for the WASM webapp with Bitcoin wallet support.

@@ -1,5 +1,15 @@
 # BINST Pilot — Plan & Architecture Decisions
 
+> **Historical document.** This is the plan and decision record of the first pilot, kept for reference. It does not describe the current protocol. In particular, as of 23 December 2026:
+>
+> - the contracts it lists are superseded by `BINSTProcessFactory` and `BINSTProcess`;
+> - membership by Runes, mirrors on other L2s and the vault were not implemented;
+> - Bitcoin stores Citrea's proofs and does not verify them, and the tools do not verify them either;
+> - Citrea has since adopted the rules of Ethereum's Prague upgrade;
+> - the `admin` key of the sample institution, `79be667e…`, is the generator point of secp256k1. Its private key is 1, so it identifies nobody.
+>
+> See [Status of the Components](https://bitcoin-institutions.github.io/binst-pilot-docs/protocol/status.html).
+
 > **Goal:** Proof-of-concept for Bitcoin-sovereign institutional processes.
 > The Bitcoin key is the root of authority. L2 contracts are portable
 > processing delegates. Identity lives on Bitcoin via Ordinals inscriptions.
