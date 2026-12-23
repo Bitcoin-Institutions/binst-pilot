@@ -79,4 +79,4 @@ A complete check would also obtain the L2 blocks of the range from a Citrea node
 
 ## 6. Consequence for the design
 
-Because all L2 blocks are committed to Bitcoin, an instance need not be inscribed to fix the order of its steps. This is the reason that BINST inscribes institutions and definitions only. The two methods are not equivalent. An inscription contains the record and can be read from Bitcoin alone. A commitment allows a record obtained elsewhere to be checked, and the record itself must come from an L2 node or from the state differences in the proofs.
+Because all L2 blocks are committed to Bitcoin, an instance need not be inscribed to fix the order of its steps. This is the reason that BINST inscribes institutions and definitions only. The two methods are not equivalent. An inscription contains the record and can be read from Bitcoin alone. A commitment allows a record obtained elsewhere to be checked, and the record itself must come from an L2 node. The latest state can in principle also be taken from the state differences in the proofs, which do not include events.
