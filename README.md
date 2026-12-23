@@ -104,6 +104,13 @@ These contracts are a testnet pilot and have not been audited. Known gaps:
 
 Fixing the first two requires a redeploy of the factory.
 
+### Proposed: one instance on several L2s (`contracts/multichain/`)
+
+`BINSTProcessV2` closes the first two gaps above and lets one instance move
+between L2s, with Bitcoin naming the chain that may write. It is a separate
+contract, tested on simulated chains only and not deployed. See
+[`MULTICHAIN.md`](./MULTICHAIN.md).
+
 ### Legacy (`contracts/`)
 
 | Contract | Description |
@@ -190,7 +197,7 @@ npm install
 # Compile Solidity (Shanghai EVM)
 npx hardhat compile
 
-# Run tests (24 Solidity: 14 legacy + 10 BINSTProcess)
+# Run tests (47 Solidity: 14 legacy + 10 BINSTProcess + 23 BINSTProcessV2)
 npx hardhat test
 # Rust crates: see BINST-protocol (`cargo test --workspace`)
 

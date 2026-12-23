@@ -53,6 +53,17 @@ export default defineConfig({
       type: "edr-simulated",
       chainType: "l1",
     },
+    // Two separate local chains for the multi-L2 tests. Nothing leaves the machine.
+    simCitrea: {
+      type: "edr-simulated",
+      chainType: "l1",
+      chainId: 4114,
+    },
+    simRootstock: {
+      type: "edr-simulated",
+      chainType: "l1",
+      chainId: 30,
+    },
     localhost: {
       type: "http",
       chainType: "l1",

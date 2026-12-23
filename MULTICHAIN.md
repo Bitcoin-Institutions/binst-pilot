@@ -1,0 +1,121 @@
+# One instance on several L2s
+
+Status: proposal, December 2026. Tested on simulated chains only. Not audited,
+not deployed, and not used by the web app.
+
+A process instance can run some steps on Citrea and others on Rootstock (or any
+EVM chain that can read Bitcoin). Each step runs once and in order. Bitcoin names
+the chain that may write; no messaging service is needed.
+
+## How it works
+
+Deploy one `BINSTProcessV2` per chain, all for the same instance inscription.
+
+1. **Register.** The vault spends the output that holds the instance inscription
+   (the *seal*). The transaction returns the inscription at output 0, reveals an
+   `l2_registration`, and carries its digest in an OP_RETURN.
+2. **Follow.** Anyone calls `followSeal` with that transaction and a Bitcoin
+   proof. The contract stops writing, whatever the transaction says.
+3. **Activate.** Anyone calls `activate` with the record. It works only on the
+   chain and contract that the record names.
+4. **Run.** `executeStep` takes a BIP-340 signature by the key that the step
+   names, or by the institution's admin key.
+5. **Close.** Before a hand-over, the admin signs the final head and `closeTurn`
+   stops this contract. Then go back to 1 for the next chain.
+
+An output can be spent once, so Bitcoin can name only one chain per turn.
+Contracts that are not writing are mirrors: `syncHead` takes a head signed by
+the admin key.
+
+A copy can be added later. Give it the current seal, the number of turns so far
+(`startTurn`) and the digest of the last registration (`startRegistration`), and
+it does not need the older Bitcoin proofs.
+
+## Rules for whoever signs
+
+The contracts depend on these. Tools should enforce them.
+
+1. **Close first, then wait.** Spend the seal only after the closing is final on
+   the L2. On Citrea, that means proven on Bitcoin.
+2. **One turn at a time.** After the seal is spent, never sign a step for an
+   earlier turn. The old chain cannot see the spend until someone calls
+   `followSeal`. If it also rolled back, a new signature could run a step twice.
+   The test marked `KNOWN LIMIT` shows this.
+3. **Call `followSeal` on every chain** as soon as the spend is confirmed.
+4. **Check the new contract before naming it:** seal, turn, last registration,
+   admin key, verifier, steps and code. The record pins the code, steps and
+   address, but the starting seal and turn are storage and are not part of the
+   code hash.
+5. **Keep the inscription at output 0** each time the seal moves. A move without
+   a registration stops every contract until the next registration.
+6. **Sign one history.** The admin key can lie to a mirror. A mirror that was
+   told something else refuses the next hand-over.
+
+## If something goes wrong
+
+| What happens | What to do |
+|---|---|
+| The active L2 rolls back | Replay the same signed steps. They rebuild the same head |
+| It rolls back after a hand-over | Call `followSeal` there. It stops |
+| The active L2 stops for good | Register a new turn from the last final head |
+| A mirror is ahead of that head | It refuses to go back. Deploy a new copy and register that one |
+| Rootstock was not told within 4,320 Bitcoin blocks (about 30 days) | Its bridge no longer proves the transaction. Deploy a new copy that starts at the current seal |
+
+## Choices made here
+
+- **New contract, old one untouched.** `BINSTProcess` and its factory still work
+  as before, so the current app is not affected.
+- **A rejection stays open.** It is recorded and changes the head, and the step
+  can be tried again with a new signature. That is close to today's behaviour.
+- **Payments.** Only a completed `payment` step can carry coins, and the signer
+  signs the exact amount. Zero is allowed, for payments made over Lightning or
+  Cashu. `withdraw` needs the admin's signature.
+- **Evidence.** The contract stores its SHA-256 and puts the text in the event.
+
+## What to sign
+
+`executeDigest`, `closeDigest`, `syncDigest` and `withdrawDigest` return the 32
+bytes to sign with BIP-340. The contract also needs `ry`, the even y coordinate
+of R, which anyone can compute from the signature. `scripts/lib/multichain.ts`
+builds the registration digest. Its format is in BINST-protocol,
+`schema/README.md`.
+
+`btcNetwork` is `sha256` of the CAIP-2 name as text, such as
+`bip122:000000000019d6689c085ae165831e93`. For a signet, add `|` and the
+challenge in hex.
+
+## Open before any testnet use
+
+- **Rootstock byte order and path.** The bridge should take hashes in display
+  order. That comes from reading rskj, not from a live call. A mistake here fails
+  closed: no proof is accepted.
+- **Citrea proof layout.** Taken from its documentation, not from a live call.
+- **Wallet support.** The admin and step keys must sign a plain 32-byte digest
+  with BIP-340. No wallet was tested.
+- **Key changes.** The admin key is fixed per copy. A new key means new copies.
+- **Building the Bitcoin transaction.** There is no tool for it yet.
+- **An independent review.**
+
+## Gas, measured in the tests
+
+| Call | Gas |
+|---|---|
+| Deploy one copy (4 steps) | 3,470,000 |
+| `followSeal` | 74,000 to 173,000, plus the real cost of the system contract |
+| `activate` | 50,000 |
+| `executeStep` | 66,000 to 128,000 |
+| `closeTurn` | 45,000 |
+| `syncHead` | 68,000 |
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `contracts/multichain/BINSTProcessV2.sol` | The instance contract |
+| `contracts/multichain/BINSTProcessV2Factory.sol` | Deploys copies from a wallet |
+| `contracts/multichain/BitcoinVerifiers.sol` | Bitcoin proofs on Citrea and Rootstock |
+| `contracts/multichain/BitcoinTx.sol` | Reads a raw Bitcoin transaction |
+| `contracts/multichain/Bip340.sol` | Schnorr signature check |
+| `contracts/multichain/mocks/` | Test stand-ins for the two system contracts |
+| `scripts/lib/multichain.ts` | Digests and the OP_RETURN script |
+| `test/BINSTProcessV2.ts` | Tests on two simulated chains |
