@@ -1,5 +1,15 @@
 # Miniscript Integration — BINST Vault Architecture
 
+> **Historical document.** This is the design of a spending policy for the output that carries an institution's inscription. **The policy is not in use.** Inscriptions are held in an ordinary output of the holder's wallet, and nothing described here protects them.
+>
+> Corrections to the text below, as of 23 December 2026:
+>
+> - `older(144)` is measured from the confirmation of the output. It gives no warning of a spend and no time to abort one.
+> - Each published definition spends the institution's output, so under this policy the admin acting alone could publish at most once per 144 blocks.
+> - Statements about support in particular wallets were not re-checked.
+>
+> The current description is [Spending Policies for the Inscription](https://bitcoin-institutions.github.io/binst-pilot-docs/bitcoin/taproot-vault.html).
+
 How BINST uses [Miniscript](https://bitcoin.sipa.be/miniscript/) (BIP 379)
 to replace hand-rolled Taproot scripts with portable, wallet-compatible
 spending policies for inscription UTXO protection.
