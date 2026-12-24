@@ -90,9 +90,10 @@ challenge in hex.
 
 ## Open before any testnet use
 
-- **The contracts on Rootstock.** They have not run on a live network. The proof
-  format has been checked, see below. `scripts/check-rootstock-bridge.mjs` runs
-  the contracts in read-only calls, without deployment.
+- **A complete run on a live network.** `followSeal` and the Rootstock verifier
+  have run on Rootstock testnet in read-only calls, see below. Deployment by
+  transaction, `activate`, `executeStep`, `closeTurn` and `syncHead` have run in
+  the tests only.
 - **Citrea proof layout.** Taken from its documentation, not from a live call.
 - **Wallet support.** The admin and step keys must sign a plain 32-byte digest
   with BIP-340. No wallet was tested.
@@ -105,12 +106,16 @@ challenge in hex.
 | Date | Network | Result |
 |---|---|---|
 | 23 December 2026 | Rootstock testnet (31), which follows Bitcoin testnet3 | The bridge was at the same block as a public explorer (5,418,500). It takes hashes in display order, with the path as used here: a real transaction returned 14 confirmations, reversed hashes returned -1, a false transaction returned -5 |
+| 24 December 2026 | Rootstock testnet (31) | `scripts/check-rootstock-bridge.mjs`, 7 of 7 checks. In one read-only call, `BINSTProcessV2` followed a real testnet3 transaction (block 5,418,594), refused it a second time, and refused it when it did not spend the seal. The verifier refused it while it had too few confirmations |
 
 A hand-over between Citrea and Rootstock cannot be tested on public testnets yet.
 Citrea testnet follows Bitcoin testnet4, and Rootstock testnet follows testnet3.
 Rootstock Testnet2 (chain 34) follows testnet4 and is not open to the public.
 
 ## Gas, measured in the tests
+
+The live check of 24 December used 2,897,000 gas to create a copy with one step and
+78,000 for `followSeal`, at 13 confirmations.
 
 | Call | Gas |
 |---|---|
