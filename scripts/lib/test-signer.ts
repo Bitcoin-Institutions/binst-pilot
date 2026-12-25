@@ -1,4 +1,4 @@
-/** TEST ONLY: a small BIP-340 signer. Not constant time, never use with real keys. */
+/** TEST NETWORKS ONLY: a small BIP-340 signer. Not constant time, never use it with real keys. */
 import { concatHex, sha256, stringToHex, type Hex } from "viem";
 
 const P = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;

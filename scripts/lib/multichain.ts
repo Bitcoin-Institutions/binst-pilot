@@ -92,6 +92,15 @@ export const registrationDigest = (r: Registration): Hex =>
     [tag("BINST/registration/v1"), r.instanceId, r.turn, r.chainRef, r.btcNetwork, r.contractId, r.codeHash, r.stepsHash, r.fromStep, r.seq, r.head, r.prev],
   );
 
+/** The head after a step result, as the contract computes it. */
+export const headAfter = (
+  head: Hex, stepId: Hex, status: number, dataHash: Hex, signer: Hex, value: bigint, chainRef: Hex, turn: bigint,
+): Hex =>
+  digest(
+    ["bytes32", "bytes32", "bytes32", "uint8", "bytes32", "bytes32", "uint256", "bytes32", "uint64"],
+    [tag("BINST/head/v1"), head, stepId, status, dataHash, signer, value, chainRef, turn],
+  );
+
 const hex32 = (name: string, s: string): Hex => {
   if (!/^[0-9a-f]{64}$/.test(s)) throw new Error(`${name}: expected 64 lowercase hex characters`);
   return `0x${s}`;

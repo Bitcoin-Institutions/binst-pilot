@@ -1,6 +1,6 @@
 # One instance on several L2s
 
-Status: proposal, December 2026, not adopted. The 49 tests of this repository
+Status: proposal, December 2026, not adopted. The 56 tests of this repository
 pass in Hardhat 3, on simulated chains with stand-ins for the system contracts.
 Not audited, not deployed, and not used by the web app.
 
@@ -93,12 +93,15 @@ challenge in hex.
 - **A complete run on a live network.** `followSeal` and the Rootstock verifier
   have run on Rootstock testnet in read-only calls, see below. Deployment by
   transaction, `activate`, `executeStep`, `closeTurn` and `syncHead` have run in
-  the tests only.
+  the tests only. `scripts/run-rootstock-testnet.ts` does all of it except
+  `syncHead` on Rootstock testnet. It has not been run there.
 - **Citrea proof layout.** Taken from its documentation, not from a live call.
 - **Wallet support.** The admin and step keys must sign a plain 32-byte digest
   with BIP-340. No wallet was tested.
 - **Key changes.** The admin key is fixed per copy. A new key means new copies.
-- **Building the Bitcoin transaction.** There is no tool for it yet.
+- **Building the Bitcoin transaction.** The testnet run builds one that carries the
+  digest and spends a plain output. No tool yet moves an instance inscription and
+  reveals the `l2_registration` with it.
 - **An independent review.**
 
 ## Checked on live networks
@@ -111,6 +114,30 @@ challenge in hex.
 A hand-over between Citrea and Rootstock cannot be tested on public testnets yet.
 Citrea testnet follows Bitcoin testnet4, and Rootstock testnet follows testnet3.
 Rootstock Testnet2 (chain 34) follows testnet4 and is not open to the public.
+
+## One full run on Rootstock testnet
+
+```bash
+npx hardhat run scripts/run-rootstock-testnet.ts
+```
+
+It deploys the verifier and one instance, registers it on Bitcoin testnet3, runs
+four signed steps (one with a payment of 1,000 wei), withdraws the payment and
+closes the turn: ten transactions on Rootstock and one on Bitcoin. Between them it
+checks that the contract refuses a step before the registration, a changed record,
+a wrong signer, a repeated step, a withdrawal to another address and a step after
+the close. Those checks are read-only calls.
+
+- It works only on Rootstock testnet (31) and Bitcoin testnet3.
+- It asks before each transaction. Anything but `yes` stops it.
+- It needs about 0.0004 tRBTC and one testnet3 output of 5,000 satoshis or more.
+  Testnet4 uses the same addresses, and its coins do not work here.
+- It makes throwaway keys in `.rootstock-testnet-run/`, which git ignores. If it
+  stops, the same command goes on. Each transaction is saved before it is sent.
+- It waits for 10 Bitcoin confirmations on Rootstock's bridge.
+
+A plain output plays the seal, because the contract checks the output and not the
+inscription. The run does not test an inscription.
 
 ## Gas, measured in the tests
 
@@ -138,6 +165,9 @@ The live check of 24 December used 2,897,000 gas to create a copy with one step 
 | `contracts/multichain/mocks/` | Test stand-ins for the two system contracts |
 | `contracts/multichain/mocks/LiveProbe.sol` | Runs the contracts inside one read-only call |
 | `scripts/check-rootstock-bridge.mjs` | Read-only check on the live Rootstock testnet |
+| `scripts/run-rootstock-testnet.ts` | One full run on Rootstock testnet |
+| `scripts/lib/rootstock-run.ts`, `bitcoin-testnet.ts`, `test-signer.ts` | Its parts, for test networks only |
 | `scripts/lib/multichain.ts` | Digests and the OP_RETURN script |
 | `test/BINSTProcessV2.ts` | Tests on two simulated chains |
 | `test/LiveProbe.ts` | Tests of the live check |
+| `test/RootstockRun.ts` | The testnet run on a simulated chain, with a stop at every save |

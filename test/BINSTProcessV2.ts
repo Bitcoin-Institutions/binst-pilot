@@ -10,7 +10,7 @@ import {
   ZERO32, btcNetworkOf, chainRefOf, flip, fromBody, instanceIdOf, registrationDigest, startHeadOf,
   stepIdOf, stepsHashOf, type L2RegistrationBody, type StepDef,
 } from "../scripts/lib/multichain.js";
-import { Key } from "./helpers/bip340.js";
+import { Key } from "../scripts/lib/test-signer.js";
 import { ToyBitcoin, dsha, makeTx, merkleDepth } from "./helpers/bitcoin.js";
 
 const admin = new Key("admin");
